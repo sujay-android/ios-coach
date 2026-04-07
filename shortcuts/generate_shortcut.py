@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 """
-Generates a Hello World Apple Shortcut (.shortcut) file.
+Generates a Hello World iOS Shortcut (.shortcut) file.
 Apple Shortcuts files are signed binary property lists (bplist).
 This script creates the binary plist that can be AirDropped or
-transferred to an iOS/macOS device and imported into the Shortcuts app.
+transferred to an iPhone/iPad and imported into the Shortcuts app.
 """
 
 import plistlib
-import struct
-import uuid
 
-# Define the shortcut actions
-# is.workflow.actions.showresult displays a dialog/alert with the given text
+# Use is.workflow.actions.alert — the native iOS alert dialog action.
+# It shows a title + message popup with an OK button.
 actions = [
     {
-        "WFWorkflowActionIdentifier": "is.workflow.actions.showresult",
+        "WFWorkflowActionIdentifier": "is.workflow.actions.alert",
         "WFWorkflowActionParameters": {
-            "Text": {
+            "WFAlertActionMessage": {
                 "Value": {
                     "attachmentsByRange": {},
                     "string": "Hello, World!",
                 },
                 "WFSerializationType": "WFTextTokenString",
-            }
+            },
+            "WFAlertActionTitle": "Hello World",
+            "WFAlertActionCancelButtonShown": False,
         },
     }
 ]
@@ -39,7 +39,8 @@ shortcut = {
     "WFWorkflowInputContentItemClasses": [],
     "WFWorkflowMinimumClientVersion": 900,
     "WFWorkflowName": "Hello World",
-    "WFWorkflowTypes": [],
+    # Restricts the shortcut to iPhone and iPad only
+    "WFWorkflowTypes": ["iPhone", "iPad"],
 }
 
 output_path = "HelloWorld.shortcut"
@@ -47,11 +48,11 @@ output_path = "HelloWorld.shortcut"
 with open(output_path, "wb") as f:
     plistlib.dump(shortcut, f, fmt=plistlib.FMT_BINARY)
 
-print(f"Shortcut created: {output_path}")
+print(f"iOS Shortcut created: {output_path}")
 print()
 print("To use:")
-print("  1. Transfer HelloWorld.shortcut to your iPhone/iPad/Mac")
+print("  1. Transfer HelloWorld.shortcut to your iPhone or iPad")
 print("     (AirDrop, iCloud Drive, email, or USB)")
-print("  2. Tap/double-click the file to open it in the Shortcuts app")
+print("  2. Tap the file to open it in the Shortcuts app")
 print("  3. Tap 'Add Shortcut' to import it")
-print("  4. Run the shortcut — it will display a 'Hello, World!' alert")
+print("  4. Run the shortcut — it will show a 'Hello, World!' alert dialog")
